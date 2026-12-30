@@ -466,8 +466,15 @@ class Desktop:
         width, height = size
         self.scaled = tuple(size) != tuple(self.size)
         self.observed = received
-        # GNOME leaves the pointer out while it is on another monitor.
-        if not point or not (0 <= point[0] < width and 0 <= point[1] < height):
+        # GNOME leaves the pointer out while it is on another monitor. KWin
+        # also drops the cursor from some updates; the workspace stream holds
+        # every screen, so there the pointer is not off-screen: keep its
+        # last known place instead of falling back to the origin.
+        if not point:
+            if not self.kde:
+                self.cursor = None
+            return False
+        if not (0 <= point[0] < width and 0 <= point[1] < height):
             self.cursor = None
             return False
         # Pictures use physical pixels. Input uses logical coordinates.
@@ -660,6 +667,11 @@ class Desktop:
                 float(y - self.origin[1]),
             )
         self.target = target
+        if self.kde:
+            # KWin sometimes stops reporting the cursor's place after a move
+            # (metadata alternates with point=None). The absolute move already
+            # put the pointer there, so keep that as the known position.
+            self.cursor = target
 
     def confirmed(self, target):
         return (
