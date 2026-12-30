@@ -1122,6 +1122,8 @@ const korean = {
   "Missing local transcript.": "음성 인식 결과를 받지 못했습니다.",
   "Codex request failed.":
     "ChatGPT 연결 프로그램이 요청을 처리하지 못했습니다.",
+  "KDE input is disabled in this capture-only spike.":
+    "KDE 입력은 이 캡처 전용 버전에서 비활성화되었습니다.",
 };
 
 const simplifiedChinese = {
@@ -2198,6 +2200,8 @@ const simplifiedChinese = {
   "Use an address that starts with https://. Without it, only servers on your own network are allowed.":
     "请使用以 https:// 开头的地址。否则只能连接你自己网络中的服务器。",
   "Codex request failed.": "ChatGPT 连接器未能处理请求。",
+  "KDE input is disabled in this capture-only spike.":
+    "此仅捕获版本已禁用 KDE 输入。",
 };
 
 const traditionalChinese = {
@@ -3275,6 +3279,8 @@ const traditionalChinese = {
   "Use an address that starts with https://. Without it, only servers on your own network are allowed.":
     "請使用以 https:// 開頭的位址。否則只能連接你自己網路中的伺服器。",
   "Codex request failed.": "ChatGPT 連接器無法處理請求。",
+  "KDE input is disabled in this capture-only spike.":
+    "此僅擷取版本已停用 KDE 輸入。",
 };
 
 const translations = {
