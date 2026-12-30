@@ -243,6 +243,8 @@ class Desktop:
             and "KDE" in desktops
             and all(name in ("KDE", "Plasma") for name in desktops)
         )
+        import sys
+        print(f"[KDE diagnostic] XDG_CURRENT_DESKTOP={os.environ.get('XDG_CURRENT_DESKTOP')!r} WAYLAND_DISPLAY={os.environ.get('WAYLAND_DISPLAY')!r} kde={self.kde}", file=sys.stderr)
         self.activity = Activity()
         self.keyboard = Keyboard()
         self.session = self.stream = self.shown = None
@@ -669,10 +671,11 @@ class Desktop:
             return
         target = (message["x"], message["y"])
         # On KDE, skip pointer verification because KWin doesn't report cursor
-        # position metadata the same way GNOME does. Just move and proceed.
+        # position metadata the same way GNOME does. Move the pointer and wait
+        # a bit for the motion to complete before proceeding.
         if self.kde:
             self.move(target)
-            done()
+            GLib.timeout_add(100, lambda: (done(), False)[1])
             return
         # A stationary pointer may produce no new frame. A no-op needs no
         # motion or new timestamp. A click still checks the original reading.
@@ -736,8 +739,11 @@ class Desktop:
 
     def click(self, message):
         target = (message["x"], message["y"])
-        if self.pending_move is not None or not self.confirmed(target):
-            raise RuntimeError("Paused. The pointer moved off target.")
+        # On KDE, KWin doesn't report cursor position metadata, so we can't
+        # confirm the pointer is at the target. Skip the check and click anyway.
+        if not self.kde:
+            if self.pending_move is not None or not self.confirmed(target):
+                raise RuntimeError("Paused. The pointer moved off target.")
         button = BUTTONS[message["button"]]
         for _ in range(message["count"]):
             for state in (1, 0):
