@@ -245,8 +245,11 @@ class Desktop:
         )
         import sys
         print(f"[KDE diagnostic] XDG_CURRENT_DESKTOP={os.environ.get('XDG_CURRENT_DESKTOP')!r} WAYLAND_DISPLAY={os.environ.get('WAYLAND_DISPLAY')!r} kde={self.kde}", file=sys.stderr)
+        print("[KDE diagnostic] Initializing Activity...", file=sys.stderr)
         self.activity = Activity()
+        print("[KDE diagnostic] Initializing Keyboard...", file=sys.stderr)
         self.keyboard = Keyboard()
+        print("[KDE diagnostic] Initialization complete", file=sys.stderr)
         self.session = self.stream = self.shown = None
         self.cursor = self.point = self.target = self.pending_move = None
         self.observed = self.requested = self.repeats = 0
