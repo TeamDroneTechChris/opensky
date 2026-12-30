@@ -668,6 +668,12 @@ class Desktop:
         if self.stopping:
             return
         target = (message["x"], message["y"])
+        # On KDE, skip pointer verification because KWin doesn't report cursor
+        # position metadata the same way GNOME does. Just move and proceed.
+        if self.kde:
+            self.move(target)
+            done()
+            return
         # A stationary pointer may produce no new frame. A no-op needs no
         # motion or new timestamp. A click still checks the original reading.
         if self.pending_move is None and self.confirmed(target):
