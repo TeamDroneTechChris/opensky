@@ -10,6 +10,7 @@ const {
   usesX11Overlay,
   needsX11Relaunch,
   portalDisplay,
+  portalDisplayBySize,
   portalPoint,
   portalSource,
 } = require("../app/gnome");
@@ -263,6 +264,40 @@ test("larger GNOME text doesn't hide which display was chosen", () => {
         );
     }
   }
+});
+
+test("KDE matches the shared screen by size when the portal has no position", () => {
+  const displays = [
+    { id: 0, bounds: { x: 0, y: 0, width: 1920, height: 1080 } },
+    { id: 1, bounds: { x: 1920, y: 0, width: 2560, height: 1440 } },
+  ];
+  // KDE's portal reports the stream's size but not its position.
+  const selected = {
+    positioned: false,
+    x: 0,
+    y: 0,
+    width: 2560,
+    height: 1440,
+  };
+  assert.equal(portalDisplayBySize(displays, selected), displays[1]);
+  // A size no screen has is never guessed.
+  assert.equal(
+    portalDisplayBySize(displays, { ...selected, width: 3200 }),
+    null,
+  );
+  // Two screens of one size can't be told apart.
+  const twin = [
+    { id: 0, bounds: { x: 0, y: 0, width: 1920, height: 1080 } },
+    { id: 1, bounds: { x: 1920, y: 0, width: 1920, height: 1080 } },
+  ];
+  assert.equal(
+    portalDisplayBySize(twin, { ...selected, width: 1920, height: 1080 }),
+    null,
+  );
+  // Without a usable size there is nothing to match.
+  assert.equal(portalDisplayBySize(displays, null), null);
+  assert.equal(portalDisplayBySize(displays, { positioned: false }), null);
+  assert.equal(portalDisplayBySize(displays, { width: 0, height: 0 }), null);
 });
 
 test("a pointer near the edge stays on its display with larger GNOME text", () => {

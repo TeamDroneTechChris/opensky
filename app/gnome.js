@@ -188,6 +188,24 @@ function portalSource(sources, displays, selected) {
   return matches.length === 1 ? matches[0] : null;
 }
 
+// KDE's portal reports the stream's size but not its position, so the
+// position match in portalDisplay can't run. When exactly one screen has
+// the reported size, that is the screen being shared. The portal's size is
+// in physical pixels, so this matches at the 100% scaling the capture-only
+// spike supports; a repeated or absent size is never guessed.
+function portalDisplayBySize(displays, selected) {
+  if (!selected) return null;
+  const { width, height } = selected;
+  if (!Number.isFinite(width) || !Number.isFinite(height)) return null;
+  if (width <= 0 || height <= 0) return null;
+  const matches = displays.filter(
+    ({ bounds }) =>
+      Math.abs(bounds.width - width) <= 1 &&
+      Math.abs(bounds.height - height) <= 1,
+  );
+  return matches.length === 1 ? matches[0] : null;
+}
+
 class Portal {
   constructor({ spawn = start, silent = SILENT } = {}) {
     this.spawn = spawn;
@@ -483,6 +501,7 @@ module.exports = {
   needsX11Relaunch,
   hyprlandScale,
   portalDisplay,
+  portalDisplayBySize,
   portalPoint,
   portalSource,
   Portal,

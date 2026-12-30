@@ -28,6 +28,7 @@ if (waylandOnly && !wayland) {
 }
 const {
   portalDisplay,
+  portalDisplayBySize,
   portalPoint,
   portalSource,
   needsX11Relaunch,
@@ -529,10 +530,16 @@ const windowOnly = new WindowOnly(
 const manyScreens = !linux || driver.x11;
 const multiple = () =>
   !windowOnly.active && manyScreens && workScreen.all().length > 1;
+// KDE's portal has no position to match, so resolve the shared screen by
+// its size. If that's not clear, use the screen the person chose or the
+// one in use.
+const kdeDisplay = (bounds) =>
+  portalDisplayBySize(screen.getAllDisplays(), bounds) ?? workScreen.display();
 // On GNOME the person picks which display to share.
 const shared = () => {
   if (windowOnly.active) return windowOnly.display();
   if (!driver.gnome) return workScreen.display();
+  if (driver.kde) return kdeDisplay(driver.portal.bounds);
   const display = portalDisplay(screen.getAllDisplays(), driver.portal.bounds);
   if (!display) throw Error("Can't verify the display selected in GNOME.");
   return display;
@@ -1543,7 +1550,9 @@ setupHandler("testAccess", async (event) => {
             // These facts disappear when we release the portal. Either
             // check can fail without discarding a successful test image.
             const { bounds } = driver.portal;
-            portalMonitor = portalDisplay(screen.getAllDisplays(), bounds);
+            portalMonitor = driver.kde
+              ? kdeDisplay(bounds)
+              : portalDisplay(screen.getAllDisplays(), bounds);
             portalPointer = portalPoint(
               await driver.cursor().catch(() => null),
               bounds,
