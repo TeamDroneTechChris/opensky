@@ -107,15 +107,20 @@ test("KDE Wayland is a separate portal session", () => {
   assert.equal(needsX11Relaunch(kde, ["--ozone-platform=x11"], "linux"), false);
 });
 
-test("only GNOME uses a movable utility bar and a toolbar overlay", () => {
-  const env = { WAYLAND_DISPLAY: "wayland-0", XDG_CURRENT_DESKTOP: "GNOME" };
-  assert.deepEqual(linux(env).windowTypes, {
+test("GNOME and KDE Wayland use a movable utility bar and a toolbar overlay", () => {
+  const gnome = { WAYLAND_DISPLAY: "wayland-0", XDG_CURRENT_DESKTOP: "GNOME" };
+  const kde = { WAYLAND_DISPLAY: "wayland-0", XDG_CURRENT_DESKTOP: "KDE" };
+  assert.deepEqual(linux(gnome).windowTypes, {
+    bar: "utility",
+    overlay: "toolbar",
+  });
+  assert.deepEqual(linux(kde).windowTypes, {
     bar: "utility",
     overlay: "toolbar",
   });
   assert.equal(linux({ XDG_CURRENT_DESKTOP: "GNOME" }).windowTypes, undefined);
   assert.equal(
-    linux({ ...env, HYPRLAND_INSTANCE_SIGNATURE: "x" }).windowTypes,
+    linux({ ...gnome, HYPRLAND_INSTANCE_SIGNATURE: "x" }).windowTypes,
     undefined,
   );
 });

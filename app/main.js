@@ -2720,13 +2720,6 @@ async function act(steps, localOnly = false, checkCapture) {
   validate(steps);
   if (!steps.every((s) => ["label", "line", "box", "wait"].includes(s.action)))
     acted = true;
-  if (
-    driver.kde &&
-    !steps.every((step) =>
-      ["label", "line", "box", "wait"].includes(step.action),
-    )
-  )
-    throw Error("KDE input is disabled in this capture-only spike.");
   const current = lesson;
   if (!current || current.editor)
     return runBatch(steps, localOnly, undefined, checkCapture);
@@ -2750,6 +2743,13 @@ async function runBatch(steps, localOnly, resolveStep, checkCapture) {
   if (request?.readOnly) throw Error("Look again only checks the result.");
   if (executing === epoch || reviewing())
     throw Error("Paused · Another action is pending.");
+  if (
+    driver.kde &&
+    !steps.every((step) =>
+      ["label", "line", "box", "wait"].includes(step.action),
+    )
+  )
+    throw Error("KDE input is disabled in this capture-only spike.");
   const token = (executing = epoch);
   countInput();
   try {
@@ -3377,7 +3377,12 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
         if (sendEscape && token === epoch && (busy || voice)) watchEscape();
       }
     }
-    if (a === "type" && driver.gnome && !(await driver.typable(s.text)))
+    if (
+      a === "type" &&
+      driver.gnome &&
+      !driver.kde &&
+      !(await driver.typable(s.text))
+    )
       // Terminals paste from the selection, other apps from the clipboard.
       await paste(s.text, {
         places: [clipboard, clipboard.selection],
