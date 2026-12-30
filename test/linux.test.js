@@ -26,6 +26,34 @@ test("other Wayland desktops, such as Plasma, are known as not supported", () =>
   for (const env of [hypr, { DISPLAY: ":1", XDG_SESSION_TYPE: "x11" }])
     assert.equal(linux(env).unsupported, false);
 });
+test("KDE Wayland uses the portal driver with input and app launch disabled", async () => {
+  const env = {
+    WAYLAND_DISPLAY: "wayland-0",
+    XDG_CURRENT_DESKTOP: "KDE",
+    DISPLAY: ":1",
+  };
+  const driver = linux(env, async () => assert.fail("unexpected helper"));
+
+  assert.equal(driver.kde, true);
+  assert.equal(driver.gnome, true);
+  assert.ok(!driver.x11);
+  assert.ok(!driver.hypr);
+  assert.equal(typeof driver.monitor, "function");
+  assert.equal(typeof driver.screenshot, "function");
+
+  const calls = [
+    ["launch", ["browser"]],
+    ["move", [{ x: 1, y: 1 }]],
+    ["click", [{}, "left", 1]],
+    ["scroll", [100]],
+    ["press", ["enter"]],
+    ["type", ["hello"]],
+    ["paste", []],
+  ];
+  for (const [name, args] of calls) {
+    await assert.rejects(driver[name](...args), /KDE input is disabled/);
+  }
+});
 test("X11 reads the actual keyboard focus and rejects ambiguous window IDs", async () => {
   const controller = new AbortController();
   let output = "6291463\n";

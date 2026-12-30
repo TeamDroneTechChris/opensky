@@ -2,7 +2,7 @@
 const { execFile, spawn } = require("node:child_process");
 const { homedir } = require("node:os");
 const { join } = require("node:path");
-const { gnome, isGnomeWayland } = require("./gnome");
+const { gnome, isGnomeWayland, isKdeWayland } = require("./gnome");
 const { normalizeShortcut } = require("./commands");
 const { plainKeys } = require("./input-method");
 const { waylandCommands, scrollSteps } = require("./wayland");
@@ -257,6 +257,24 @@ if at and now and at.x >= now.at.x and at.y >= now.at.y
 end`;
 
 function linux(env = process.env, exec = run, keys = spareKeys({ env })) {
+  if (isKdeWayland(env)) {
+    const driver = gnome();
+    const disabled = async () => {
+      throw Error("KDE input is disabled in this capture-only spike.");
+    };
+    return {
+      ...driver,
+      kde: true,
+      launch: disabled,
+      move: disabled,
+      click: disabled,
+      scroll: disabled,
+      press: disabled,
+      type: disabled,
+      paste: disabled,
+      typable: async () => false,
+    };
+  }
   if (isGnomeWayland(env)) {
     const driver = gnome();
     return {
