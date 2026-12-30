@@ -32,6 +32,10 @@ async function run({ env = envFor(), driverFactory = linux } = {}) {
   if (!driver.kde || !driver.gnome)
     throw Error("KDE portal driver was not selected.");
   try {
+    // open() flips the portal's allowed gate and starts the sharing session.
+    // monitor()/screenshot() refuse with ENDED until it has run, so the smoke
+    // test must mirror the real app (main.js calls driver.open() first).
+    await driver.open();
     const monitor = await driver.monitor();
     validGeometry(monitor, "monitor");
     const frame = await driver.screenshot();

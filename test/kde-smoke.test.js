@@ -7,6 +7,9 @@ test("KDE smoke test captures monitor and frame without input", async () => {
   const driver = {
     kde: true,
     gnome: true,
+    async open() {
+      calls.push("open");
+    },
     async monitor() {
       calls.push("monitor");
       return { positioned: true, x: 0, y: 0, width: 1920, height: 1080 };
@@ -42,7 +45,7 @@ test("KDE smoke test captures monitor and frame without input", async () => {
 
   const result = await run({ driverFactory: () => driver });
 
-  assert.deepEqual(calls, ["monitor", "screenshot", "close"]);
+  assert.deepEqual(calls, ["open", "monitor", "screenshot", "close"]);
   assert.equal(result.monitor.width, 1920);
   assert.equal(result.frame.width, 1920);
 });
