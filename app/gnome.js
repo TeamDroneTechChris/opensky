@@ -5,6 +5,12 @@ const path = require("node:path");
 
 const SILENT = 90000;
 const ENDED = "GNOME screen sharing ended.";
+// Diagnostics only: a closed terminal must never take the app down.
+function note(...parts) {
+  try {
+    console.error(...parts);
+  } catch {}
+}
 const symbols = {
   enter: 0xff0d,
   tab: 0xff09,
@@ -262,8 +268,8 @@ class Portal {
       ["-I", "-B", file],
       { env, stdio: ["pipe", "pipe", "pipe"] },
     ));
-    console.error("[Opensky Portal] Spawning Python helper:", file);
-    console.error("[Opensky Portal] Helper PID:", child.pid);
+    note("[Opensky Portal] Spawning Python helper:", file);
+    note("[Opensky Portal] Helper PID:", child.pid);
     this.gone = new Promise((resolve) => {
       child.once("close", resolve);
       child.once("error", resolve);
@@ -285,7 +291,7 @@ class Portal {
     };
     child.stderr.on("data", (text) => {
       problem = (problem + text).slice(-2000);
-      console.error("[Opensky Portal] Helper stderr:", text.toString());
+      note("[Opensky Portal] Helper stderr:", text.toString());
     });
     // A broken pipe can leave the helper running without a way to answer.
     for (const stream of [child.stdin, child.stdout, child.stderr])

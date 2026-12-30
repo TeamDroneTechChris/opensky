@@ -22,15 +22,17 @@ const driver = linux ? require("./linux").linux() : require("./native");
 const { wayland } = driver;
 
 // Diagnostic: log environment for KDE detection
+function note(...parts) {
+  try {
+    console.error(...parts);
+  } catch {}
+}
 if (linux) {
-  console.error(
-    "[Opensky] XDG_CURRENT_DESKTOP:",
-    process.env.XDG_CURRENT_DESKTOP,
-  );
-  console.error("[Opensky] WAYLAND_DISPLAY:", process.env.WAYLAND_DISPLAY);
-  console.error("[Opensky] XDG_SESSION_TYPE:", process.env.XDG_SESSION_TYPE);
-  console.error("[Opensky] driver.kde:", driver.kde);
-  console.error("[Opensky] driver.gnome:", driver.gnome);
+  note("[Opensky] XDG_CURRENT_DESKTOP:", process.env.XDG_CURRENT_DESKTOP);
+  note("[Opensky] WAYLAND_DISPLAY:", process.env.WAYLAND_DISPLAY);
+  note("[Opensky] XDG_SESSION_TYPE:", process.env.XDG_SESSION_TYPE);
+  note("[Opensky] driver.kde:", driver.kde);
+  note("[Opensky] driver.gnome:", driver.gnome);
 }
 
 if (waylandOnly && !wayland) {
@@ -419,7 +421,7 @@ function problem(message) {
     return end("notice", unanswered(answered.why, answered.effect, tr));
   }
   if (original === "Paused · You took control") {
-    console.error("[Opensky Pause] problem(): You took control");
+    note("[Opensky Pause] problem(): You took control");
     return end("paused", tr("Paused. You took over."));
   }
   if (original === needsFocus && multiple())
@@ -1857,7 +1859,7 @@ function handBack() {
   else if (linux || mac) voiceHandoff = barReleased(version, epoch);
   else if (letGo(bar, origin(), driver.focus) && bar.isFocused())
     voiceHandoff = voiceReleased(previous, version, epoch);
-  console.error("[Opensky Pause] handBack set voiceHandoff:", {
+  note("[Opensky Pause] handBack set voiceHandoff:", {
     focused: bar.isFocused(),
     version,
     voiceHandoff: Boolean(voiceHandoff),
@@ -1873,7 +1875,7 @@ async function barReleased(version, token) {
       await delay(40);
     const ok = current() && !bar.isFocused();
     if (!ok)
-      console.error("[Opensky Pause] barReleased false:", {
+      note("[Opensky Pause] barReleased false:", {
         current: current(),
         focused: bar.isFocused(),
         version,
@@ -2432,7 +2434,7 @@ function arm() {
       if (id !== monitor) return;
       if (bar.isDestroyed()) return disarm();
       if (failed || typing || bar.isFocused()) {
-        console.error("[Opensky Pause] monitor:", {
+        note("[Opensky Pause] monitor:", {
           failed,
           typing,
           focused: bar.isFocused(),
@@ -2985,7 +2987,7 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
       bar.isFocused() ||
       (driver.typing() && !background && (physical || !guard.concurrent))
     ) {
-      console.error("[Opensky Pause] check() threw:", {
+      note("[Opensky Pause] check() threw:", {
         steering,
         tookMouse: steering && tookMouse(last, current),
         barFocused: bar.isFocused(),
