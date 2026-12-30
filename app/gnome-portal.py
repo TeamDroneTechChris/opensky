@@ -899,7 +899,6 @@ def main():
         0, GLib.PRIORITY_DEFAULT, GLib.IOCondition.IN | GLib.IOCondition.HUP, read
     )
     # Until this arrives, nothing has contacted GNOME and it's safe to kill us.
-    import sys
     print("[KDE diagnostic] Sending ready event...", file=sys.stderr)
     emit({"event": "ready"})
     print("[KDE diagnostic] Entering main loop...", file=sys.stderr)
