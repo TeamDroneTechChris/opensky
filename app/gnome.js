@@ -262,6 +262,8 @@ class Portal {
       ["-I", "-B", file],
       { env, stdio: ["pipe", "pipe", "pipe"] },
     ));
+    console.error("[Opensky Portal] Spawning Python helper:", file);
+    console.error("[Opensky Portal] Helper PID:", child.pid);
     this.gone = new Promise((resolve) => {
       child.once("close", resolve);
       child.once("error", resolve);
