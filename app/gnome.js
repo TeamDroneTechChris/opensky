@@ -35,11 +35,25 @@ function isGnomeWayland(env) {
   );
 }
 
-// GNOME and Hyprland both position Opensky's windows through XWayland.
+function isKdeWayland(env) {
+  const desktops = (env.XDG_CURRENT_DESKTOP || "").split(":").filter(Boolean);
+  return Boolean(
+    env.WAYLAND_DISPLAY &&
+    !env.HYPRLAND_INSTANCE_SIGNATURE &&
+    desktops.includes("KDE") &&
+    desktops.every((name) => name === "KDE" || name === "Plasma"),
+  );
+}
+
+// GNOME, KDE and Hyprland position Opensky's windows through XWayland.
 function usesX11Overlay(env, platform = process.platform) {
   return (
     platform === "linux" &&
-    Boolean(env.HYPRLAND_INSTANCE_SIGNATURE || isGnomeWayland(env))
+    Boolean(
+      env.HYPRLAND_INSTANCE_SIGNATURE ||
+      isGnomeWayland(env) ||
+      isKdeWayland(env),
+    )
   );
 }
 
@@ -464,6 +478,7 @@ function gnome(options) {
 module.exports = {
   gnome,
   isGnomeWayland,
+  isKdeWayland,
   usesX11Overlay,
   needsX11Relaunch,
   hyprlandScale,

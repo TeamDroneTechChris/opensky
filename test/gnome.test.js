@@ -6,6 +6,9 @@ const path = require("node:path");
 const {
   gnome,
   isGnomeWayland,
+  isKdeWayland,
+  usesX11Overlay,
+  needsX11Relaunch,
   portalDisplay,
   portalPoint,
   portalSource,
@@ -72,6 +75,36 @@ test("use the portal on GNOME Wayland only", () => {
     }),
   );
   assert(linux({ ...wayland, XDG_CURRENT_DESKTOP: "GNOME" }).gnome);
+});
+
+test("KDE Wayland is a separate portal session", () => {
+  const kde = {
+    WAYLAND_DISPLAY: "wayland-0",
+    XDG_CURRENT_DESKTOP: "KDE",
+  };
+  assert.equal(isKdeWayland(kde), true);
+  assert.equal(
+    isKdeWayland({ ...kde, XDG_CURRENT_DESKTOP: "KDE:Plasma" }),
+    true,
+  );
+  assert.equal(isKdeWayland({ ...kde, XDG_CURRENT_DESKTOP: "GNOME" }), false);
+  assert.equal(
+    isKdeWayland({ ...kde, XDG_CURRENT_DESKTOP: "KDE:GNOME" }),
+    false,
+  );
+  assert.equal(
+    isKdeWayland({ ...kde, XDG_CURRENT_DESKTOP: "KDE:Unknown" }),
+    false,
+  );
+  assert.equal(isKdeWayland({ ...kde, WAYLAND_DISPLAY: undefined }), false);
+  assert.equal(
+    isKdeWayland({ ...kde, HYPRLAND_INSTANCE_SIGNATURE: "x" }),
+    false,
+  );
+  assert.equal(usesX11Overlay(kde, "linux"), true);
+  assert.equal(usesX11Overlay(kde, "darwin"), false);
+  assert.equal(needsX11Relaunch(kde, [], "linux"), true);
+  assert.equal(needsX11Relaunch(kde, ["--ozone-platform=x11"], "linux"), false);
 });
 
 test("only GNOME uses a movable utility bar and a toolbar overlay", () => {
