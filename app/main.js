@@ -20,6 +20,16 @@ const waylandOnly = process.env.OPENSKY_WAYLAND_LOCAL === "1";
 const linux = process.platform === "linux";
 const driver = linux ? require("./linux").linux() : require("./native");
 const { wayland } = driver;
+
+// Diagnostic: log environment for KDE detection
+if (linux) {
+  console.error("[Opensky] XDG_CURRENT_DESKTOP:", process.env.XDG_CURRENT_DESKTOP);
+  console.error("[Opensky] WAYLAND_DISPLAY:", process.env.WAYLAND_DISPLAY);
+  console.error("[Opensky] XDG_SESSION_TYPE:", process.env.XDG_SESSION_TYPE);
+  console.error("[Opensky] driver.kde:", driver.kde);
+  console.error("[Opensky] driver.gnome:", driver.gnome);
+}
+
 if (waylandOnly && !wayland) {
   console.error(
     "OPENSKY_WAYLAND_LOCAL requires a niri or Sway Wayland session.",
