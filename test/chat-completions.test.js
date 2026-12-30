@@ -96,6 +96,22 @@ test("a correction of an interrupted request can still act on the screen", async
   assert.equal(sent[2].tools, undefined);
 });
 
+test("the custom gateway asks for low reasoning effort", async () => {
+  const bodies = [];
+  const answers = [];
+  const errors = [];
+  const client = makeClient(async (_, { body }) => {
+    bodies.push(JSON.parse(body));
+    return Response.json({ choices: [{ message: { content: "Done" } }] });
+  }, errors);
+  client.done = (text) => answers.push(text);
+  await client.ask("Open Firefox");
+  assert.equal(bodies.length, 1);
+  assert.equal(bodies[0].reasoning_effort, "low");
+  assert.deepEqual(answers, ["Done"]);
+  assert.deepEqual(errors, []);
+});
+
 test("truncated JSON text never reaches the final answer or history", async () => {
   const errors = [],
     answers = [];

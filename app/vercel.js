@@ -65,6 +65,13 @@ class Vercel extends WhisperGateway {
 class CustomGateway extends WhisperGateway {
   static label = "Custom gateway";
 
+  // One action at a time needs little reasoning. Thinking models (Qwen,
+  // DeepSeek) default to high effort on some servers, which turns every
+  // click into a long wait.
+  options() {
+    return { reasoning_effort: "low" };
+  }
+
   constructor(key, options, request) {
     super(key, options, request);
     const root = normalizeBaseUrl(options.baseUrl);

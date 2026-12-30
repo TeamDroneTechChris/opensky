@@ -23,7 +23,10 @@ const { wayland } = driver;
 
 // Diagnostic: log environment for KDE detection
 if (linux) {
-  console.error("[Opensky] XDG_CURRENT_DESKTOP:", process.env.XDG_CURRENT_DESKTOP);
+  console.error(
+    "[Opensky] XDG_CURRENT_DESKTOP:",
+    process.env.XDG_CURRENT_DESKTOP,
+  );
   console.error("[Opensky] WAYLAND_DISPLAY:", process.env.WAYLAND_DISPLAY);
   console.error("[Opensky] XDG_SESSION_TYPE:", process.env.XDG_SESSION_TYPE);
   console.error("[Opensky] driver.kde:", driver.kde);
