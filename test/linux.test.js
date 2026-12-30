@@ -26,7 +26,7 @@ test("other Wayland desktops, such as Plasma, are known as not supported", () =>
   for (const env of [hypr, { DISPLAY: ":1", XDG_SESSION_TYPE: "x11" }])
     assert.equal(linux(env).unsupported, false);
 });
-test("KDE Wayland uses the portal driver with input and app launch disabled", async () => {
+test("KDE Wayland uses the portal driver with input enabled and KDE app launch", async (t) => {
   const env = {
     WAYLAND_DISPLAY: "wayland-0",
     XDG_CURRENT_DESKTOP: "KDE",
@@ -40,19 +40,19 @@ test("KDE Wayland uses the portal driver with input and app launch disabled", as
   assert.ok(!driver.hypr);
   assert.equal(typeof driver.monitor, "function");
   assert.equal(typeof driver.screenshot, "function");
-
-  const calls = [
-    ["launch", ["browser"]],
-    ["move", [{ x: 1, y: 1 }]],
-    ["click", [{}, "left", 1]],
-    ["scroll", [100]],
-    ["press", ["enter"]],
-    ["type", ["hello"]],
-    ["paste", []],
-  ];
-  for (const [name, args] of calls) {
-    await assert.rejects(driver[name](...args), /KDE input is disabled/);
-  }
+  // Input is no longer stubbed to throw; the portal methods are present.
+  for (const name of [
+    "launch",
+    "move",
+    "click",
+    "scroll",
+    "press",
+    "type",
+    "paste",
+  ])
+    assert.equal(typeof driver[name], "function", name);
+  // KDE app launch prefers the KDE-native app over the GNOME one.
+  assert.deepEqual(await opened(t, "calculator", ["kcalc"], env), ["kcalc"]);
 });
 test("X11 reads the actual keyboard focus and rejects ambiguous window IDs", async () => {
   const controller = new AbortController();

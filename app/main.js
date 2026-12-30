@@ -2752,13 +2752,6 @@ async function runBatch(steps, localOnly, resolveStep, checkCapture) {
   if (request?.readOnly) throw Error("Look again only checks the result.");
   if (executing === epoch || reviewing())
     throw Error("Paused · Another action is pending.");
-  if (
-    driver.kde &&
-    !steps.every((step) =>
-      ["label", "line", "box", "wait"].includes(step.action),
-    )
-  )
-    throw Error("KDE input is disabled in this capture-only spike.");
   const token = (executing = epoch);
   countInput();
   try {

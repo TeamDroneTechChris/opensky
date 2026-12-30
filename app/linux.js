@@ -259,20 +259,14 @@ end`;
 function linux(env = process.env, exec = run, keys = spareKeys({ env })) {
   if (isKdeWayland(env)) {
     const driver = gnome();
-    const disabled = async () => {
-      throw Error("KDE input is disabled in this capture-only spike.");
-    };
     return {
       ...driver,
       kde: true,
-      launch: disabled,
-      move: disabled,
-      click: disabled,
-      scroll: disabled,
-      press: disabled,
-      type: disabled,
-      paste: disabled,
-      typable: async () => false,
+      launch: (name) => launch(name, desktopApps(env)),
+      // KWin 6.8+ implements the portal RemoteDesktop input protocol, so the
+      // GNOME pointer/keyboard methods work here too. Text typing still needs
+      // a keyboard layout, which KDE does not publish through the GNOME
+      // input-sources schema; the app falls back to paste in that case.
     };
   }
   if (isGnomeWayland(env)) {
