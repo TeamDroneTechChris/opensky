@@ -111,6 +111,7 @@ const textEditors = [
 const apps = {
   files: [["xdg-open", homedir()]],
   browser: [["xdg-open", "https://www.google.com"]],
+  firefox: [["firefox"], flatpak("org.mozilla.firefox")],
   mail: [["xdg-email"]],
   calculator: [
     ["gnome-calculator"],
