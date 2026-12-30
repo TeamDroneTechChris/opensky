@@ -237,6 +237,12 @@ class Desktop:
         self.loop = loop
         self.emit = emit
         self.bus = Gio.bus_get_sync(Gio.BusType.SESSION)
+        desktops = (os.environ.get("XDG_CURRENT_DESKTOP") or "").split(":")
+        self.kde = bool(
+            os.environ.get("WAYLAND_DISPLAY")
+            and "KDE" in desktops
+            and all(name in ("KDE", "Plasma") for name in desktops)
+        )
         self.activity = Activity()
         self.keyboard = Keyboard()
         self.session = self.stream = self.shown = None
@@ -508,6 +514,8 @@ class Desktop:
         return reply.unpack()[0] / 1000
 
     def poll(self):
+        if self.kde:
+            return True
         idle = self.idle()
         self.activity.update(time.monotonic(), idle)
         return True
