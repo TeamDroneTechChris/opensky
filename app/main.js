@@ -418,8 +418,10 @@ function problem(message) {
     if (!answered || answered.why === "stop") return;
     return end("notice", unanswered(answered.why, answered.effect, tr));
   }
-  if (original === "Paused · You took control")
+  if (original === "Paused · You took control") {
+    console.error("[Opensky Pause] problem(): You took control");
     return end("paused", tr("Paused. You took over."));
+  }
   if (original === needsFocus && multiple())
     return end(
       "notice",
@@ -1855,6 +1857,11 @@ function handBack() {
   else if (linux || mac) voiceHandoff = barReleased(version, epoch);
   else if (letGo(bar, origin(), driver.focus) && bar.isFocused())
     voiceHandoff = voiceReleased(previous, version, epoch);
+  console.error("[Opensky Pause] handBack set voiceHandoff:", {
+    focused: bar.isFocused(),
+    version,
+    voiceHandoff: Boolean(voiceHandoff),
+  });
 }
 // A Mac, X11 and GNOME give it back the way they do for a typed request.
 async function barReleased(version, token) {
@@ -1864,7 +1871,17 @@ async function barReleased(version, token) {
     await release();
     for (let i = 0; i < 10 && current() && bar.isFocused(); i++)
       await delay(40);
-    return current() && !bar.isFocused();
+    const ok = current() && !bar.isFocused();
+    if (!ok)
+      console.error("[Opensky Pause] barReleased false:", {
+        current: current(),
+        focused: bar.isFocused(),
+        version,
+        barFocusVersion,
+        token,
+        epoch,
+      });
+    return ok;
   } catch {
     return false;
   }
@@ -2415,6 +2432,13 @@ function arm() {
       if (id !== monitor) return;
       if (bar.isDestroyed()) return disarm();
       if (failed || typing || bar.isFocused()) {
+        console.error("[Opensky Pause] monitor:", {
+          failed,
+          typing,
+          focused: bar.isFocused(),
+          voiceHandoff: Boolean(voiceHandoff),
+          holding,
+        });
         // A local lookup can still be waiting before a client exists.
         if (live) live.interrupt();
         else cancel();
@@ -2960,8 +2984,18 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
       (steering && tookMouse(last, current)) ||
       bar.isFocused() ||
       (driver.typing() && !background && (physical || !guard.concurrent))
-    )
+    ) {
+      console.error("[Opensky Pause] check() threw:", {
+        steering,
+        tookMouse: steering && tookMouse(last, current),
+        barFocused: bar.isFocused(),
+        typing: driver.typing(),
+        background,
+        physical,
+        concurrent: guard.concurrent,
+      });
       throw Error("Paused · You took control");
+    }
     return current;
   };
   // The work went on to another screen. An AI hasn't seen it yet, so it looks
