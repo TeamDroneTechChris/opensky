@@ -1373,6 +1373,46 @@ test("window selection, reviewed native press, capture and Stop stay bound to th
   assert.equal(await bar.source(), null);
   await assert.rejects(bar.take("frame"), /shortcut/);
 });
+test("KDE capture-only mode rejects typing before paste or input", async (t) => {
+  const calls = [];
+  const record = (name) => async () => calls.push(name);
+  const driver = {
+    kde: true,
+    gnome: true,
+    ready: () => true,
+    close() {},
+    open: record("open"),
+    launch: record("launch"),
+    move: record("move"),
+    click: record("click"),
+    scroll: record("scroll"),
+    press: record("press"),
+    type: record("type"),
+    paste: record("paste"),
+    typing: () => false,
+  };
+  const submit = loadCommand(
+    t,
+    class {
+      constructor() {
+        assert.fail("no model");
+      }
+    },
+    driver,
+    () => ({ x: 0, y: 0 }),
+    {
+      platform: "linux",
+      foreground: async () => ({ pid: 42, address: "0xabc" }),
+    },
+  );
+  t.after(submit.stop);
+
+  await assert.rejects(
+    submit.bar.act([{ action: "type", text: "hello" }]),
+    /KDE input is disabled/,
+  );
+  assert.deepEqual(calls, []);
+});
 test("Look again can inspect a model result but cannot execute more desktop actions", async (t) => {
   const inputs = [];
   let blocked = false;

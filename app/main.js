@@ -2720,6 +2720,13 @@ async function act(steps, localOnly = false, checkCapture) {
   validate(steps);
   if (!steps.every((s) => ["label", "line", "box", "wait"].includes(s.action)))
     acted = true;
+  if (
+    driver.kde &&
+    !steps.every((step) =>
+      ["label", "line", "box", "wait"].includes(step.action),
+    )
+  )
+    throw Error("KDE input is disabled in this capture-only spike.");
   const current = lesson;
   if (!current || current.editor)
     return runBatch(steps, localOnly, undefined, checkCapture);
