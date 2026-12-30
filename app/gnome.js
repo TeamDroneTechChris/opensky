@@ -285,6 +285,7 @@ class Portal {
     };
     child.stderr.on("data", (text) => {
       problem = (problem + text).slice(-2000);
+      console.error("[Opensky Portal] Helper stderr:", text.toString());
     });
     // A broken pipe can leave the helper running without a way to answer.
     for (const stream of [child.stdin, child.stdout, child.stderr])
